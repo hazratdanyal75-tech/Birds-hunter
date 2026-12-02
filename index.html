@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Apex Archery v100+</title>
+  <style>
+    :root {
+      --bg-top: #0b132b;
+      --bg-mid: #1c2541;
+      --bg-bot: #2b3a4a;
+      --accent: #38bdf8;
+      --gold: #fbbf24;
+      --danger: #f43f5e;
+      --text: #f8fafc;
+      --glass: rgba(15, 23, 42, 0.65);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: #0b132b;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      color: var(--text);
+      touch-action: none;
+    }
+
+    #gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100dvh;
+    }
+
+    .hud {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .hud-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      background: var(--glass);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+    }
+
+    .pill span {
+      color: var(--gold);
+    }
+
+    .btn-icon {
+      pointer-events: auto;
+      background: var(--glass);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      width: 38px;
+      height: 38px;
+      font-size: 16px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .btn-icon:active {
+      transform: scale(0.94);
+    }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 11, 25, 0.82);
+      backdrop-filter: blur(6px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      z-index: 20;
+    }
+
+    .overlay.hidden {
+      display: none;
+    }
+
+    .card {
+      max-width: 400px;
+      width: 100%;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 20px;
+      padding: 24px 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(56, 189, 248, 0.18);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 26px;
+    }
+
+    p {
+      margin: 0 0 18px;
+      font-size: 14px;
+      line-height: 1.5;
+      color: #cbd5e1;
+    }
+
+    .btn-primary {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 14px 18px;
+      font-size: 16px;
+      font-weight: 800;
+      color: #06111f;
+      background: linear-gradient(135deg, #38bdf8, #22d3ee);
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(34, 211, 238, 0.35);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+  </style>
+</head>
+<body>
+  <div class="hud">
+    <div class="hud-group">
+      <div class="pill">SCORE <span id="scoreVal">0</span></div>
+      <div class="pill">WAVE <span id="waveVal">1</span></div>
+      <div class="pill">ARROWS <span id="arrowsVal">10</span></div>
+      <div class="pill">BEST <span id="bestVal">0</span></div>
+    </div>
+    <div class="hud-group">
+      <button id="muteBtn" class="btn-icon" aria-label="Toggle Sound">🔊</button>
+      <button id="pauseBtn" class="btn-icon" aria-label="Pause Game">⏸</button>
+    </div>
+  </div>
+
+  <canvas id="gameCanvas"></canvas>
+
+  <div id="startOverlay" class="overlay">
+    <div class="card">
+      <div class="badge">BUILD v100+ • WEB AUDIO SYNTH</div>
+      <h1>Apex Archery</h1>
+      <p>Pull back anywhere on the screen to aim &amp; charge power. Release to shoot targets and birds. Bullseyes &amp; combos refill arrows!</p>
+      <button id="startBtn" class="btn-primary">START HUNT</button>
+    </div>
+  </div>
+
+  <div id="endOverlay" class="overlay hidden">
+    <div class="card">
+      <div class="badge">WAVE COMPLETE / GAME OVER</div>
+      <h1 id="endTitle">Out of Arrows</h1>
+      <p id="endSummary">Score: 0 • Best: 0</p>
+      <button id="restartBtn" class="btn-primary">PLAY AGAIN</button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. BUILT-IN WEB AUDIO API SYNTHESIZER (Zero external audio files needed)
+    // =========================================================================
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+        this.lastTickTime = 0;
+      }
+
+      unlock() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === "suspended") {
+          this.ctx.resume().catch(() => {});
+        }
+      }
+
+      toggleMute() {
+        this.muted = !this.muted;
+        return this.muted;
+      }
+
+      playPullTick(powerRatio) {
+        if (this.muted || !this.ctx || this.ctx.state !== "running") return;
+        const now = this.ctx.currentTime;
+        if (now - this.lastTickTime < 0.085) return;
+        this.lastTickTime = now;
+
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(190 + powerRatio * 240, now);
+
+        gain.gain.setValueAtTime(0.04, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.045);
+      }
+
+      playShoot(powerRatio) {
+        if (this.muted || !this.ctx || this.ctx.state !== "running") return;
+        const now = this.ctx.currentTime;
+
+        // Bow string snap + whoosh
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(320 + powerRatio * 220, now);
+        osc.frequency.exponentialRampToValueAtTime(85, now + 0.16);
+
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.18);
+      }
+
+      playHit(combo, isBullseye) {
+        if (this.muted || !this.ctx || this.ctx.state !== "running") return;
+        const now = this.ctx.currentTime;
+        const pitchBoost = Math.min(combo * 38, 420);
+
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = isBullseye ? "triangle" : "sine";
+        const baseFreq = (isBullseye ? 580 : 390) + pitchBoost;
+        osc.frequency.setValueAtTime(baseFreq, now);
+        osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.35, now + 0.14);
+
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.19);
+      }
+
+      playWaveClear() {
+        if (this.muted || !this.ctx || this.ctx.state !== "running") return;
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, idx) => {
+          const now = this.ctx.currentTime + idx * 0.075;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.24);
+        });
+      }
+    }
+
+    // =========================================================================
+    // 2. GAME ENGINE & v100+ MECHANICS
+    // =========================================================================
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+    const sound = new SoundEngine();
+
+    const scoreEl = document.getElementById("scoreVal");
+    const waveEl = document.getElementById("waveVal");
+    const arrowsEl = document.getElementById("arrowsVal");
+    const bestEl = document.getElementById("bestVal");
+    const muteBtn = document.getElementById("muteBtn");
+    const pauseBtn = document.getElementById("pauseBtn");
+    const startOverlay = document.getElementById("startOverlay");
+    const endOverlay = document.getElementById("endOverlay");
+    const endTitle = document.getElementById("endTitle");
+    const endSummary = document.getElementById("endSummary");
+
+    const STORAGE_KEY = "apex_archery_v100_best";
+    let bestScore = Number(localStorage.getItem(STORAGE_KEY) || 0);
+    bestEl.textContent = bestScore;
+
+    let width = 0, height = 0, dpr = 1;
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    const state = {
+      running: false,
+      paused: false,
+      score: 0,
+      wave: 1,
+      arrows: 10,
+      combo: 0,
+      wind: 0, // horizontal acceleration
+      shake: 0,
+      dragging: false,
+      dragStart: { x: 0, y: 0 },
+      dragNow: { x: 0, y: 0 },
+      bowPos: { x: 80, y: 300 },
+      arrowsList: [],
+      targets: [],
+      particles: [],
+      popups: [],
+      lastTime: performance.now()
+    };
+
+    function updateBowAnchor() {
+      state.bowPos.x = Math.max(56, Math.min(115, width * 0.16));
+      state.bowPos.y = height * 0.66;
+    }
+    updateBowAnchor();
+    window.addEventListener("resize", updateBowAnchor);
+
+    function syncHud() {
+      scoreEl.textContent = state.score;
+      waveEl.textContent = state.wave;
+      arrowsEl.textContent = state.arrows;
+      if (state.score > bestScore) {
+        bestScore = state.score;
+        localStorage.setItem(STORAGE_KEY, String(bestScore));
+      }
+      bestEl.textContent = bestScore;
+    }
+
+    function spawnWave(waveNum) {
+      state.targets = [];
+      state.wind = Number((((Math.random() - 0.5) * 2) * Math.min(24 + waveNum * 6, 85)).toFixed(1));
+      const count = Math.min(3 + waveNum, 8);
+
+      for (let i = 0; i < count; i++) {
+        const isBird = i % 2 === 1 && waveNum >= 1;
+        const radius = isBird ? 22 : Math.max(24, 38 - waveNum * 1.5);
+        const minX = width * 0.45;
+        const maxX = Math.max(minX + 60, width - 55);
+        const x = minX + Math.random() * (maxX - minX);
+        const y = 110 + Math.random() * (height * 0.52);
+        const speedY = (isBird ? 70 : 35) + waveNum * 10;
+        const dir = Math.random() < 0.5 ? -1 : 1;
+
+        state.targets.push({
+          type: isBird ? "bird" : "target",
+          x,
+          y,
+          baseY: y,
+          radius,
+          vx: isBird ? dir * (45 + waveNum * 8) : 0,
+          vy: dir * speedY,
+          ampY: isBird ? 28 + Math.random() * 24 : Math.min(90, 35 + waveNum * 8),
+          phase: Math.random() * Math.PI * 2,
+          hit: false,
+          wing: 0
+        });
+      }
+    }
+
+    function startNewGame() {
+      sound.unlock();
+      state.running = true;
+      state.paused = false;
+      state.score = 0;
+      state.wave = 1;
+      state.arrows = 10;
+      state.combo = 0;
+      state.shake = 0;
+      state.dragging = false;
+      state.arrowsList = [];
+      state.particles = [];
+      state.popups = [];
+      pauseBtn.textContent = "⏸";
+      startOverlay.classList.add("hidden");
+      endOverlay.classList.add("hidden");
+      spawnWave(1);
+      syncHud();
+    }
+
+    function finishGame(titleText) {
+      state.running = false;
+      state.dragging = false;
+      endTitle.textContent = titleText;
+      endSummary.textContent = `Final Score: ${state.score} • Wave ${state.wave} • Best: ${bestScore}`;
+      endOverlay.classList.remove("hidden");
+    }
+
+    // Pull & release controls
+    function getAimVector() {
+      const dx = state.dragStart.x - state.dragNow.x;
+      const dy = state.dragStart.y - state.dragNow.y;
+      const dist = Math.hypot(dx, dy);
+      const maxPull = 140;
+      const clamped = Math.min(dist, maxPull);
+      const power = clamped / maxPull;
+      const angle = dist > 4 ? Math.atan2(dy, dx) : -0.35;
+      return { angle, power, clamped };
+    }
+
+    canvas.addEventListener("pointerdown", (e) => {
+      if (!state.running || state.paused || state.arrows <= 0) return;
+      sound.unlock();
+      state.dragging = true;
+      state.dragStart = { x: e.clientX, y: e.clientY };
+      state.dragNow = { x: e.clientX, y: e.clientY };
+    });
+
+    canvas.addEventListener("pointermove", (e) => {
+      if (!state.dragging) return;
+      state.dragNow = { x: e.clientX, y: e.clientY };
+      const { power } = getAimVector();
+      if (power > 0.12) sound.playPullTick(power);
+    });
+
+    function releaseShot() {
+      if (!state.dragging) return;
+      state.dragging = false;
+      if (!state.running || state.paused || state.arrows <= 0) return;
+
+      const { angle, power } = getAimVector();
+      if (power < 0.08) return;
+
+      const speed = 460 + power * 680;
+      state.arrowsList.push({
+        x: state.bowPos.x + Math.cos(angle) * 24,
+        y: state.bowPos.y + Math.sin(angle) * 24,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        angle,
+        active: true,
+        scored: false
+      });
+
+      state.arrows -= 1;
+      syncHud();
+      sound.playShoot(power);
+    }
+
+    canvas.addEventListener("pointerup", releaseShot);
+    canvas.addEventListener("pointercancel", releaseShot);
+
+    muteBtn.addEventListener("click", () => {
+      sound.unlock();
+      const muted = sound.toggleMute();
+      muteBtn.textContent = muted ? "🔇" : "🔊";
+    });
+
+    pauseBtn.addEventListener("click", () => {
+      if (!state.running) return;
+      state.paused = !state.paused;
+      state.dragging = false;
+      pauseBtn.textContent = state.paused ? "▶" : "⏸";
+    });
+
+    document.getElementById("startBtn").addEventListener("click", startNewGame);
+    document.getElementById("restartBtn").addEventListener("click", startNewGame);
+
+    function addBurst(x, y, color, count = 16) {
+      for (let i = 0; i < count; i++) {
+        const a = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+        const spd = 70 + Math.random() * 210;
+        state.particles.push({
+          x, y,
+          vx: Math.cos(a) * spd,
+          vy: Math.sin(a) * spd,
+          life: 0.45 + Math.random() * 0.3,
+          maxLife: 0.75,
+          color,
+          size: 2.5 + Math.random() * 3.5
+        });
+      }
+    }
+
+    function addPopup(x, y, text, color = "#fbbf24") {
+      state.popups.push({ x, y, text, color, life: 0.9 });
+    }
+
+    // =========================================================================
+    // 3. UPDATE LOOP
+    // =========================================================================
+    function update(dt) {
+      if (!state.running || state.paused) return;
+
+      if (state.shake > 0) {
+        state.shake = Math.max(0, state.shake - dt * 28);
+      }
+
+      // Update targets & birds
+      for (const t of state.targets) {
+        if (t.hit) continue;
+        t.phase += dt * 2.2;
+        t.wing += dt * 14;
+
+        if (t.type === "bird") {
+          t.x += t.vx * dt;
+          t.y = t.baseY + Math.sin(t.phase) * t.ampY;
+          const minX = width * 0.38;
+          const maxX = width - 45;
+          if (t.x < minX) { t.x = minX; t.vx = Math.abs(t.vx); }
+          if (t.x > maxX) { t.x = maxX; t.vx = -Math.abs(t.vx); }
+        } else {
+          t.y = t.baseY + Math.sin(t.phase) * t.ampY;
+        }
+      }
+
+      // Update arrows with gravity + wind
+      const gravity = 540;
+      for (const ar of state.arrowsList) {
+        if (!ar.active) continue;
+        ar.vx += state.wind * dt;
+        ar.vy += gravity * dt;
+        ar.x += ar.vx * dt;
+        ar.y += ar.vy * dt;
+        ar.angle = Math.atan2(ar.vy, ar.vx);
+
+        // Tip position for collision
+        const tipX = ar.x + Math.cos(ar.angle) * 20;
+        const tipY = ar.y + Math.sin(ar.angle) * 20;
+
+        for (const t of state.targets) {
+          if (t.hit) continue;
+          const dist = Math.hypot(tipX - t.x, tipY - t.y);
+          if (dist <= t.radius + 6) {
+            t.hit = true;
+            ar.active = false;
+            state.combo += 1;
+
+            const isBullseye = dist <= t.radius * 0.35;
+            const multiplier = Math.min(1 + Math.floor((state.combo - 1) / 2), 5);
+            const basePts = t.type === "bird" ? 150 : 100;
+            const pts = (basePts + (isBullseye ? 100 : 0)) * multiplier;
+
+            state.score += pts;
+            if (isBullseye || state.combo % 3 === 0) {
+              state.arrows += 1; // bonus arrow reward
+            }
+
+            state.shake = isBullseye ? 8 : 4;
+            sound.playHit(state.combo, isBullseye);
+            addBurst(tipX, tipY, isBullseye ? "#fbbf24" : "#38bdf8", isBullseye ? 24 : 14);
+            addPopup(
+              t.x,
+              t.y - 12,
+              `${isBullseye ? "BULLSEYE " : ""}+${pts}${multiplier > 1 ? ` (x${multiplier})` : ""}`,
+              isBullseye ? "#fbbf24" : "#34d399"
+            );
+            syncHud();
+            break;
+          }
+        }
+
+        // Out of bounds check
+        if (ar.x > width + 80 || ar.y > height + 80 || ar.x < -80) {
+          ar.active = false;
+          state.combo = 0;
+        }
+      }
+
+      state.arrowsList = state.arrowsList.filter((a) => a.active);
+
+      // Particles & popups
+      for (const p of state.particles) {
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vy += 260 * dt;
+        p.life -= dt;
+      }
+      state.particles = state.particles.filter((p) => p.life > 0);
+
+      for (const pop of state.popups) {
+        pop.y -= 36 * dt;
+        pop.life -= dt;
+      }
+      state.popups = state.popups.filter((pop) => pop.life > 0);
+
+      // Wave progression check
+      const remainingTargets = state.targets.filter((t) => !t.hit).length;
+      if (remainingTargets === 0) {
+        state.wave += 1;
+        state.arrows += 5;
+        sound.playWaveClear();
+        addPopup(width * 0.5, height * 0.35, `WAVE ${state.wave} • +5 ARROWS`, "#38bdf8");
+        spawnWave(state.wave);
+        syncHud();
+      } else if (state.arrows <= 0 && state.arrowsList.length === 0) {
+        finishGame("Out of Arrows");
+      }
+    }
+
+    // =========================================================================
+    // 4. RENDER LOOP
+    // =========================================================================
+    function drawBackground() {
+      const grad = ctx.createLinearGradient(0, 0, 0, height);
+      grad.addColorStop(0, "#0b132b");
+      grad.addColorStop(0.62, "#1c2541");
+      grad.addColorStop(1, "#1e293b");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, width, height);
+
+      // Ground strip
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect(0, height - 36, width, 36);
+      ctx.fillStyle = "#22c55e";
+      ctx.fillRect(0, height - 38, width, 3);
+
+      // Wind indicator bar
+      ctx.save();
+      ctx.fillStyle = "rgba(248, 250, 252, 0.72)";
+      ctx.font = "700 12px system-ui, sans-serif";
+      const windLabel =
+        Math.abs(state.wind) < 3
+          ? "WIND: CALM"
+          : state.wind > 0
+          ? `WIND: → ${Math.round(state.wind)}`
+          : `WIND: ← ${Math.abs(Math.round(state.wind))}`;
+      ctx.fillText(windLabel, 14, 68);
+      ctx.restore();
+    }
+
+    function drawTargets() {
+      for (const t of state.targets) {
+        if (t.hit) continue;
+        ctx.save();
+        ctx.translate(t.x, t.y);
+
+        if (t.type === "target") {
+          const rings = [
+            { r: t.radius, c: "#ef4444" },
+            { r: t.radius * 0.72, c: "#f8fafc" },
+            { r: t.radius * 0.44, c: "#ef4444" },
+            { r: t.radius * 0.2, c: "#fbbf24" }
+          ];
+          for (const rg of rings) {
+            ctx.beginPath();
+            ctx.arc(0, 0, rg.r, 0, Math.PI * 2);
+            ctx.fillStyle = rg.c;
+            ctx.fill();
+          }
+        } else {
+          // Stylized bird
+          const flap = Math.sin(t.wing) * 11;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, t.radius * 0.95, t.radius * 0.65, 0, 0, Math.PI * 2);
+          ctx.fillStyle = "#38bdf8";
+          ctx.fill();
+
+          // Wing
+          ctx.beginPath();
+          ctx.moveTo(-4, -2);
+          ctx.quadraticCurveTo(4, -18 + flap, 14, -2);
+          ctx.fillStyle = "#e0f2fe";
+          ctx.fill();
+
+          // Beak
+          ctx.beginPath();
+          ctx.moveTo(t.radius * 0.85, -3);
+          ctx.lineTo(t.radius * 1.3, 1);
+          ctx.lineTo(t.radius * 0.85, 5);
+          ctx.closePath();
+          ctx.fillStyle = "#fbbf24";
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+    }
+
+    function drawArrow(x, y, angle, length = 38) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+
+      // Shaft
+      ctx.strokeStyle = "#f8fafc";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(-length * 0.65, 0);
+      ctx.lineTo(length * 0.35, 0);
+      ctx.stroke();
+
+      // Tip
+      ctx.fillStyle = "#fbbf24";
+      ctx.beginPath();
+      ctx.moveTo(length * 0.55, 0);
+      ctx.lineTo(length * 0.25, -5);
+      ctx.lineTo(length * 0.25, 5);
+      ctx.closePath();
+      ctx.fill();
+
+      // Fletching
+      ctx.fillStyle = "#f43f5e";
+      ctx.beginPath();
+      ctx.moveTo(-length * 0.65, 0);
+      ctx.lineTo(-length * 0.82, -5);
+      ctx.lineTo(-length * 0.5, 0);
+      ctx.lineTo(-length * 0.82, 5);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function drawBowAndTrajectory() {
+      if (!state.running || state.arrows <= 0) return;
+      const { angle, power } = state.dragging
+        ? getAimVector()
+        : { angle: -0.35, power: 0 };
+
+      ctx.save();
+      ctx.translate(state.bowPos.x, state.bowPos.y);
+      ctx.rotate(angle);
+
+      // Bow limbs
+      const pullCurve = 26 + power * 14;
+      ctx.strokeStyle = "#f59e0b";
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(6, -34);
+      ctx.quadraticCurveTo(pullCurve, 0, 6, 34);
+      ctx.stroke();
+
+      // Bowstring
+      const stringPullX = -power * 18;
+      ctx.strokeStyle = "rgba(248, 250, 252, 0.7)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(6, -34);
+      ctx.lineTo(stringPullX, 0);
+      ctx.lineTo(6, 34);
+      ctx.stroke();
+      ctx.restore();
+
+      // Nocked arrow preview
+      drawArrow(
+        state.bowPos.x + Math.cos(angle) * (18 - power * 10),
+        state.bowPos.y + Math.sin(angle) * (18 - power * 10),
+        angle
+      );
+
+      // Dotted trajectory preview while dragging
+      if (state.dragging && power > 0.08) {
+        const speed = 460 + power * 680;
+        let simX = state.bowPos.x + Math.cos(angle) * 24;
+        let simY = state.bowPos.y + Math.sin(angle) * 24;
+        let simVx = Math.cos(angle) * speed;
+        let simVy = Math.sin(angle) * speed;
+        const step = 0.045;
+
+        for (let i = 1; i <= 14; i++) {
+          simVx += state.wind * step;
+          simVy += 540 * step;
+          simX += simVx * step;
+          simY += simVy * step;
+
+          ctx.beginPath();
+          ctx.arc(simX, simY, 3, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(251, 191, 36, ${Math.max(0.15, 0.9 - i * 0.05)})`;
+          ctx.fill();
+        }
+      }
+    }
+
+    function render() {
+      ctx.save();
+      if (state.shake > 0) {
+        const sx = (Math.random() - 0.5) * state.shake;
+        const sy = (Math.random() - 0.5) * state.shake;
+        ctx.translate(sx, sy);
+      }
+
+      drawBackground();
+      drawTargets();
+      drawBowAndTrajectory();
+
+      for (const ar of state.arrowsList) {
+        drawArrow(ar.x, ar.y, ar.angle);
+      }
+
+      for (const p of state.particles) {
+        ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      for (const pop of state.popups) {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, pop.life * 1.4);
+        ctx.font = "800 15px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillStyle = pop.color;
+        ctx.fillText(pop.text, pop.x, pop.y);
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+
+    function loop(now) {
+      const dt = Math.min((now - state.lastTime) / 1000, 0.05);
+      state.lastTime = now;
+      update(dt);
+      render();
+      requestAnimationFrame(loop);
+    }
+
+    syncHud();
+    spawnWave(1);
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
