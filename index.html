@@ -3,17 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Apex Archery v100+</title>
+  <title>Archery Bird &amp; Wildlife Hunt v150+</title>
   <style>
     :root {
-      --bg-top: #0b132b;
-      --bg-mid: #1c2541;
-      --bg-bot: #2b3a4a;
-      --accent: #38bdf8;
       --gold: #fbbf24;
-      --danger: #f43f5e;
-      --text: #f8fafc;
-      --glass: rgba(15, 23, 42, 0.65);
+      --accent: #38bdf8;
+      --panel: rgba(15, 23, 42, 0.72);
     }
 
     * {
@@ -28,9 +23,9 @@
       width: 100%;
       height: 100dvh;
       overflow: hidden;
-      background: #0b132b;
+      background: #0ea5e9;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      color: var(--text);
+      color: #ffffff;
       touch-action: none;
     }
 
@@ -40,771 +35,890 @@
       height: 100dvh;
     }
 
-    .hud {
+    .top-bar {
       position: fixed;
-      top: 12px;
-      left: 12px;
-      right: 12px;
+      top: 10px;
+      left: 10px;
+      right: 10px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
-      pointer-events: none;
+      gap: 6px;
       z-index: 10;
+      pointer-events: none;
     }
 
-    .hud-group {
+    .stats {
       display: flex;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: wrap;
+      align-items: center;
     }
 
-    .pill {
-      background: var(--glass);
+    .stat-box {
+      background: var(--panel);
       backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: 0.3px;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 12px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
     }
 
-    .pill span {
+    .stat-box b {
       color: var(--gold);
+      font-size: 13px;
     }
 
-    .btn-icon {
+    .controls {
+      display: flex;
+      gap: 6px;
       pointer-events: auto;
-      background: var(--glass);
-      color: var(--text);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      border-radius: 999px;
-      width: 38px;
-      height: 38px;
-      font-size: 16px;
-      font-weight: 700;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: var(--panel);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 800;
       display: grid;
       place-items: center;
       cursor: pointer;
     }
 
-    .btn-icon:active {
-      transform: scale(0.94);
+    .icon-btn:active {
+      transform: scale(0.93);
     }
 
     .overlay {
       position: fixed;
       inset: 0;
-      background: rgba(6, 11, 25, 0.82);
+      background: rgba(9, 17, 34, 0.78);
       backdrop-filter: blur(6px);
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      text-align: center;
-      padding: 24px;
-      z-index: 20;
+      padding: 20px;
+      z-index: 25;
     }
 
     .overlay.hidden {
       display: none;
     }
 
-    .card {
-      max-width: 400px;
+    .modal {
       width: 100%;
-      background: rgba(15, 23, 42, 0.92);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 20px;
+      max-width: 390px;
+      background: linear-gradient(180deg, #1e293b, #0f172a);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 22px;
       padding: 24px 20px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
     }
 
-    .badge {
+    .tag {
       display: inline-block;
-      background: rgba(56, 189, 248, 0.18);
-      color: var(--accent);
-      border: 1px solid rgba(56, 189, 248, 0.4);
-      padding: 4px 10px;
+      padding: 4px 12px;
       border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
+      background: rgba(251, 191, 36, 0.16);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      color: var(--gold);
+      font-size: 11px;
+      font-weight: 800;
       margin-bottom: 10px;
     }
 
     h1 {
       margin: 0 0 8px;
-      font-size: 26px;
+      font-size: 24px;
     }
 
     p {
       margin: 0 0 18px;
-      font-size: 14px;
-      line-height: 1.5;
+      font-size: 13.5px;
+      line-height: 1.55;
       color: #cbd5e1;
     }
 
-    .btn-primary {
+    .play-btn {
       width: 100%;
+      padding: 14px;
       border: none;
       border-radius: 14px;
-      padding: 14px 18px;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #fff;
       font-size: 16px;
       font-weight: 800;
-      color: #06111f;
-      background: linear-gradient(135deg, #38bdf8, #22d3ee);
       cursor: pointer;
-      box-shadow: 0 8px 24px rgba(34, 211, 238, 0.35);
+      box-shadow: 0 10px 24px rgba(22, 163, 74, 0.4);
     }
 
-    .btn-primary:active {
+    .play-btn:active {
       transform: scale(0.98);
     }
   </style>
 </head>
 <body>
-  <div class="hud">
-    <div class="hud-group">
-      <div class="pill">SCORE <span id="scoreVal">0</span></div>
-      <div class="pill">WAVE <span id="waveVal">1</span></div>
-      <div class="pill">ARROWS <span id="arrowsVal">10</span></div>
-      <div class="pill">BEST <span id="bestVal">0</span></div>
+  <div class="top-bar">
+    <div class="stats">
+      <div class="stat-box">🏹 <b id="arrowsCount">12</b></div>
+      <div class="stat-box">🎯 <b id="huntedCount">0</b></div>
+      <div class="stat-box">🪙 <b id="coinsCount">0</b></div>
+      <div class="stat-box">🏆 <b id="bestCount">0</b></div>
     </div>
-    <div class="hud-group">
-      <button id="muteBtn" class="btn-icon" aria-label="Toggle Sound">🔊</button>
-      <button id="pauseBtn" class="btn-icon" aria-label="Pause Game">⏸</button>
+    <div class="controls">
+      <button id="soundBtn" class="icon-btn" title="Sound">🔊</button>
+      <button id="pauseBtn" class="icon-btn" title="Pause">⏸</button>
     </div>
   </div>
 
   <canvas id="gameCanvas"></canvas>
 
-  <div id="startOverlay" class="overlay">
-    <div class="card">
-      <div class="badge">BUILD v100+ • WEB AUDIO SYNTH</div>
-      <h1>Apex Archery</h1>
-      <p>Pull back anywhere on the screen to aim &amp; charge power. Release to shoot targets and birds. Bullseyes &amp; combos refill arrows!</p>
-      <button id="startBtn" class="btn-primary">START HUNT</button>
+  <div id="startScreen" class="overlay">
+    <div class="modal">
+      <div class="tag">BUILD v150+ • VALLEY &amp; LAKE HUNT</div>
+      <h1>Archery Bird Hunter</h1>
+      <p>Drag &amp; pull anywhere to aim your bow. Shoot flying birds and running game across valley, river, and forest stages!</p>
+      <button id="startBtn" class="play-btn">START HUNTING</button>
     </div>
   </div>
 
-  <div id="endOverlay" class="overlay hidden">
-    <div class="card">
-      <div class="badge">WAVE COMPLETE / GAME OVER</div>
-      <h1 id="endTitle">Out of Arrows</h1>
-      <p id="endSummary">Score: 0 • Best: 0</p>
-      <button id="restartBtn" class="btn-primary">PLAY AGAIN</button>
+  <div id="gameOverScreen" class="overlay hidden">
+    <div class="modal">
+      <div class="tag">HUNT SUMMARY</div>
+      <h1 id="overTitle">Arrows Finished</h1>
+      <p id="overText">Hunted: 0 • Coins: 0</p>
+      <button id="retryBtn" class="play-btn">HUNT AGAIN</button>
     </div>
   </div>
 
   <script>
     // =========================================================================
-    // 1. BUILT-IN WEB AUDIO API SYNTHESIZER (Zero external audio files needed)
+    // WEB AUDIO API SOUND ENGINE
     // =========================================================================
-    class SoundEngine {
+    class AudioFX {
       constructor() {
         this.ctx = null;
         this.muted = false;
-        this.lastTickTime = 0;
+        this.lastTick = 0;
       }
 
       unlock() {
         if (!this.ctx) {
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (AudioCtx) this.ctx = new AudioCtx();
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
         }
         if (this.ctx && this.ctx.state === "suspended") {
           this.ctx.resume().catch(() => {});
         }
       }
 
-      toggleMute() {
+      toggle() {
         this.muted = !this.muted;
         return this.muted;
       }
 
-      playPullTick(powerRatio) {
+      tick(power) {
         if (this.muted || !this.ctx || this.ctx.state !== "running") return;
         const now = this.ctx.currentTime;
-        if (now - this.lastTickTime < 0.085) return;
-        this.lastTickTime = now;
+        if (now - this.lastTick < 0.08) return;
+        this.lastTick = now;
 
         const osc = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
         osc.type = "triangle";
-        osc.frequency.setValueAtTime(190 + powerRatio * 240, now);
-
-        gain.gain.setValueAtTime(0.04, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
-
+        osc.frequency.setValueAtTime(220 + power * 260, now);
+        gain.gain.setValueAtTime(0.045, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
         osc.connect(gain);
         gain.connect(this.ctx.destination);
         osc.start(now);
-        osc.stop(now + 0.045);
+        osc.stop(now + 0.05);
       }
 
-      playShoot(powerRatio) {
+      shoot(power) {
         if (this.muted || !this.ctx || this.ctx.state !== "running") return;
         const now = this.ctx.currentTime;
-
-        // Bow string snap + whoosh
         const osc = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
         osc.type = "sine";
-        osc.frequency.setValueAtTime(320 + powerRatio * 220, now);
-        osc.frequency.exponentialRampToValueAtTime(85, now + 0.16);
-
+        osc.frequency.setValueAtTime(360 + power * 220, now);
+        osc.frequency.exponentialRampToValueAtTime(95, now + 0.16);
         gain.gain.setValueAtTime(0.18, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
-
         osc.connect(gain);
         gain.connect(this.ctx.destination);
         osc.start(now);
         osc.stop(now + 0.18);
       }
 
-      playHit(combo, isBullseye) {
+      hit(combo, isBonus) {
         if (this.muted || !this.ctx || this.ctx.state !== "running") return;
         const now = this.ctx.currentTime;
-        const pitchBoost = Math.min(combo * 38, 420);
-
         const osc = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
-        osc.type = isBullseye ? "triangle" : "sine";
-        const baseFreq = (isBullseye ? 580 : 390) + pitchBoost;
-        osc.frequency.setValueAtTime(baseFreq, now);
-        osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.35, now + 0.14);
-
+        osc.type = isBonus ? "triangle" : "sine";
+        const f = (isBonus ? 620 : 420) + Math.min(combo * 40, 360);
+        osc.frequency.setValueAtTime(f, now);
+        osc.frequency.exponentialRampToValueAtTime(f * 1.3, now + 0.14);
         gain.gain.setValueAtTime(0.2, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
-
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
         osc.connect(gain);
         gain.connect(this.ctx.destination);
         osc.start(now);
-        osc.stop(now + 0.19);
+        osc.stop(now + 0.17);
       }
 
-      playWaveClear() {
+      stageUp() {
         if (this.muted || !this.ctx || this.ctx.state !== "running") return;
-        const notes = [523.25, 659.25, 783.99, 1046.5];
-        notes.forEach((freq, idx) => {
-          const now = this.ctx.currentTime + idx * 0.075;
+        [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+          const t = this.ctx.currentTime + i * 0.07;
           const osc = this.ctx.createOscillator();
           const gain = this.ctx.createGain();
           osc.type = "triangle";
-          osc.frequency.setValueAtTime(freq, now);
-          gain.gain.setValueAtTime(0.14, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.13, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
           osc.connect(gain);
           gain.connect(this.ctx.destination);
-          osc.start(now);
-          osc.stop(now + 0.24);
+          osc.start(t);
+          osc.stop(t + 0.22);
         });
       }
     }
 
     // =========================================================================
-    // 2. GAME ENGINE & v100+ MECHANICS
+    // CANVAS & STATE
     // =========================================================================
     const canvas = document.getElementById("gameCanvas");
     const ctx = canvas.getContext("2d");
-    const sound = new SoundEngine();
+    const fx = new AudioFX();
 
-    const scoreEl = document.getElementById("scoreVal");
-    const waveEl = document.getElementById("waveVal");
-    const arrowsEl = document.getElementById("arrowsVal");
-    const bestEl = document.getElementById("bestVal");
-    const muteBtn = document.getElementById("muteBtn");
+    const arrowsEl = document.getElementById("arrowsCount");
+    const huntedEl = document.getElementById("huntedCount");
+    const coinsEl = document.getElementById("coinsCount");
+    const bestEl = document.getElementById("bestCount");
+    const soundBtn = document.getElementById("soundBtn");
     const pauseBtn = document.getElementById("pauseBtn");
-    const startOverlay = document.getElementById("startOverlay");
-    const endOverlay = document.getElementById("endOverlay");
-    const endTitle = document.getElementById("endTitle");
-    const endSummary = document.getElementById("endSummary");
+    const startScreen = document.getElementById("startScreen");
+    const gameOverScreen = document.getElementById("gameOverScreen");
+    const overTitle = document.getElementById("overTitle");
+    const overText = document.getElementById("overText");
 
-    const STORAGE_KEY = "apex_archery_v100_best";
-    let bestScore = Number(localStorage.getItem(STORAGE_KEY) || 0);
-    bestEl.textContent = bestScore;
+    const BEST_KEY = "archery_valley_v150_best";
+    let bestCoins = Number(localStorage.getItem(BEST_KEY) || 0);
+    bestEl.textContent = bestCoins;
 
-    let width = 0, height = 0, dpr = 1;
-    function resize() {
+    let W = 0, H = 0, dpr = 1;
+    function handleResize() {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
-      width = window.innerWidth;
-      height = window.innerHeight;
-      canvas.width = Math.floor(width * dpr);
-      canvas.height = Math.floor(height * dpr);
+      W = window.innerWidth;
+      H = window.innerHeight;
+      canvas.width = Math.floor(W * dpr);
+      canvas.height = Math.floor(H * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      placeBow();
     }
-    window.addEventListener("resize", resize);
-    resize();
 
-    const state = {
-      running: false,
+    const game = {
+      active: false,
       paused: false,
-      score: 0,
-      wave: 1,
-      arrows: 10,
+      stage: 1, // 1: Valley & Lake, 2: Forest & Meadow, 3: Highland Hill
+      arrows: 12,
+      hunted: 0,
+      coins: 0,
       combo: 0,
-      wind: 0, // horizontal acceleration
+      wind: 0,
       shake: 0,
       dragging: false,
-      dragStart: { x: 0, y: 0 },
-      dragNow: { x: 0, y: 0 },
-      bowPos: { x: 80, y: 300 },
-      arrowsList: [],
-      targets: [],
+      pullStart: { x: 0, y: 0 },
+      pullNow: { x: 0, y: 0 },
+      bow: { x: 75, y: 420 },
+      projectiles: [],
+      creatures: [],
       particles: [],
-      popups: [],
+      texts: [],
+      clouds: [
+        { x: 0.15, y: 0.14, s: 0.9, v: 0.012 },
+        { x: 0.55, y: 0.20, s: 1.15, v: 0.008 },
+        { x: 0.85, y: 0.11, s: 0.75, v: 0.015 }
+      ],
       lastTime: performance.now()
     };
 
-    function updateBowAnchor() {
-      state.bowPos.x = Math.max(56, Math.min(115, width * 0.16));
-      state.bowPos.y = height * 0.66;
+    function placeBow() {
+      game.bow.x = Math.max(54, Math.min(105, W * 0.14));
+      game.bow.y = Math.max(220, H * 0.72);
     }
-    updateBowAnchor();
-    window.addEventListener("resize", updateBowAnchor);
 
-    function syncHud() {
-      scoreEl.textContent = state.score;
-      waveEl.textContent = state.wave;
-      arrowsEl.textContent = state.arrows;
-      if (state.score > bestScore) {
-        bestScore = state.score;
-        localStorage.setItem(STORAGE_KEY, String(bestScore));
+    window.addEventListener("resize", handleResize);
+    handleResize();
+
+    function updateHUD() {
+      arrowsEl.textContent = game.arrows;
+      huntedEl.textContent = game.hunted;
+      coinsEl.textContent = game.coins;
+      if (game.coins > bestCoins) {
+        bestCoins = game.coins;
+        localStorage.setItem(BEST_KEY, String(bestCoins));
       }
-      bestEl.textContent = bestScore;
+      bestEl.textContent = bestCoins;
     }
 
-    function spawnWave(waveNum) {
-      state.targets = [];
-      state.wind = Number((((Math.random() - 0.5) * 2) * Math.min(24 + waveNum * 6, 85)).toFixed(1));
-      const count = Math.min(3 + waveNum, 8);
+    function populateStage(stageNum) {
+      game.creatures = [];
+      game.stage = ((stageNum - 1) % 3) + 1;
+      game.wind = Number((((Math.random() - 0.5) * 2) * Math.min(18 + stageNum * 5, 70)).toFixed(0));
 
-      for (let i = 0; i < count; i++) {
-        const isBird = i % 2 === 1 && waveNum >= 1;
-        const radius = isBird ? 22 : Math.max(24, 38 - waveNum * 1.5);
-        const minX = width * 0.45;
-        const maxX = Math.max(minX + 60, width - 55);
-        const x = minX + Math.random() * (maxX - minX);
-        const y = 110 + Math.random() * (height * 0.52);
-        const speedY = (isBird ? 70 : 35) + waveNum * 10;
-        const dir = Math.random() < 0.5 ? -1 : 1;
-
-        state.targets.push({
-          type: isBird ? "bird" : "target",
-          x,
-          y,
-          baseY: y,
-          radius,
-          vx: isBird ? dir * (45 + waveNum * 8) : 0,
-          vy: dir * speedY,
-          ampY: isBird ? 28 + Math.random() * 24 : Math.min(90, 35 + waveNum * 8),
+      const birdCount = Math.min(3 + Math.floor(stageNum * 0.8), 6);
+      for (let i = 0; i < birdCount; i++) {
+        const dir = i % 2 === 0 ? -1 : 1;
+        game.creatures.push({
+          kind: "bird",
+          x: W * (0.45 + Math.random() * 0.45),
+          y: H * (0.18 + Math.random() * 0.34),
+          baseY: H * (0.22 + Math.random() * 0.3),
+          vx: dir * (55 + stageNum * 9),
+          amp: 20 + Math.random() * 22,
           phase: Math.random() * Math.PI * 2,
-          hit: false,
-          wing: 0
+          wing: Math.random() * 6,
+          r: 22,
+          alive: true,
+          color: i % 3 === 0 ? "#ef4444" : i % 3 === 1 ? "#f97316" : "#38bdf8"
         });
       }
+
+      // Ground running game (deer/hound style runner on meadow)
+      const groundY = H * 0.83;
+      const runnerDir = Math.random() < 0.5 ? 1 : -1;
+      game.creatures.push({
+        kind: "runner",
+        x: runnerDir === 1 ? W * 0.52 : W * 0.88,
+        y: groundY,
+        baseY: groundY,
+        vx: runnerDir * (48 + stageNum * 7),
+        amp: 0,
+        phase: 0,
+        wing: 0,
+        r: 24,
+        alive: true,
+        color: "#b45309"
+      });
     }
 
-    function startNewGame() {
-      sound.unlock();
-      state.running = true;
-      state.paused = false;
-      state.score = 0;
-      state.wave = 1;
-      state.arrows = 10;
-      state.combo = 0;
-      state.shake = 0;
-      state.dragging = false;
-      state.arrowsList = [];
-      state.particles = [];
-      state.popups = [];
+    function startGame() {
+      fx.unlock();
+      game.active = true;
+      game.paused = false;
+      game.stage = 1;
+      game.arrows = 12;
+      game.hunted = 0;
+      game.coins = 0;
+      game.combo = 0;
+      game.shake = 0;
+      game.dragging = false;
+      game.projectiles = [];
+      game.particles = [];
+      game.texts = [];
       pauseBtn.textContent = "⏸";
-      startOverlay.classList.add("hidden");
-      endOverlay.classList.add("hidden");
-      spawnWave(1);
-      syncHud();
+      startScreen.classList.add("hidden");
+      gameOverScreen.classList.add("hidden");
+      populateStage(1);
+      updateHUD();
     }
 
-    function finishGame(titleText) {
-      state.running = false;
-      state.dragging = false;
-      endTitle.textContent = titleText;
-      endSummary.textContent = `Final Score: ${state.score} • Wave ${state.wave} • Best: ${bestScore}`;
-      endOverlay.classList.remove("hidden");
+    function endGame(title) {
+      game.active = false;
+      game.dragging = false;
+      overTitle.textContent = title;
+      overText.textContent = `Hunted: ${game.hunted} • Coins: ${game.coins} • Best: ${bestCoins}`;
+      gameOverScreen.classList.remove("hidden");
     }
 
-    // Pull & release controls
-    function getAimVector() {
-      const dx = state.dragStart.x - state.dragNow.x;
-      const dy = state.dragStart.y - state.dragNow.y;
+    function getAim() {
+      const dx = game.pullStart.x - game.pullNow.x;
+      const dy = game.pullStart.y - game.pullNow.y;
       const dist = Math.hypot(dx, dy);
-      const maxPull = 140;
-      const clamped = Math.min(dist, maxPull);
-      const power = clamped / maxPull;
-      const angle = dist > 4 ? Math.atan2(dy, dx) : -0.35;
-      return { angle, power, clamped };
+      const maxPull = 145;
+      const pull = Math.min(dist, maxPull);
+      const power = pull / maxPull;
+      const angle = dist > 4 ? Math.atan2(dy, dx) : -0.45;
+      return { angle, power };
     }
 
     canvas.addEventListener("pointerdown", (e) => {
-      if (!state.running || state.paused || state.arrows <= 0) return;
-      sound.unlock();
-      state.dragging = true;
-      state.dragStart = { x: e.clientX, y: e.clientY };
-      state.dragNow = { x: e.clientX, y: e.clientY };
+      if (!game.active || game.paused || game.arrows <= 0) return;
+      fx.unlock();
+      game.dragging = true;
+      game.pullStart = { x: e.clientX, y: e.clientY };
+      game.pullNow = { x: e.clientX, y: e.clientY };
     });
 
     canvas.addEventListener("pointermove", (e) => {
-      if (!state.dragging) return;
-      state.dragNow = { x: e.clientX, y: e.clientY };
-      const { power } = getAimVector();
-      if (power > 0.12) sound.playPullTick(power);
+      if (!game.dragging) return;
+      game.pullNow = { x: e.clientX, y: e.clientY };
+      const { power } = getAim();
+      if (power > 0.12) fx.tick(power);
     });
 
-    function releaseShot() {
-      if (!state.dragging) return;
-      state.dragging = false;
-      if (!state.running || state.paused || state.arrows <= 0) return;
+    function releaseArrow() {
+      if (!game.dragging) return;
+      game.dragging = false;
+      if (!game.active || game.paused || game.arrows <= 0) return;
 
-      const { angle, power } = getAimVector();
+      const { angle, power } = getAim();
       if (power < 0.08) return;
 
-      const speed = 460 + power * 680;
-      state.arrowsList.push({
-        x: state.bowPos.x + Math.cos(angle) * 24,
-        y: state.bowPos.y + Math.sin(angle) * 24,
+      const speed = 500 + power * 700;
+      game.projectiles.push({
+        x: game.bow.x + Math.cos(angle) * 26,
+        y: game.bow.y + Math.sin(angle) * 26,
         vx: Math.cos(angle) * speed,
         vy: Math.sin(angle) * speed,
         angle,
-        active: true,
-        scored: false
+        active: true
       });
 
-      state.arrows -= 1;
-      syncHud();
-      sound.playShoot(power);
+      game.arrows -= 1;
+      updateHUD();
+      fx.shoot(power);
     }
 
-    canvas.addEventListener("pointerup", releaseShot);
-    canvas.addEventListener("pointercancel", releaseShot);
+    canvas.addEventListener("pointerup", releaseArrow);
+    canvas.addEventListener("pointercancel", releaseArrow);
 
-    muteBtn.addEventListener("click", () => {
-      sound.unlock();
-      const muted = sound.toggleMute();
-      muteBtn.textContent = muted ? "🔇" : "🔊";
+    soundBtn.addEventListener("click", () => {
+      fx.unlock();
+      const muted = fx.toggle();
+      soundBtn.textContent = muted ? "🔇" : "🔊";
     });
 
     pauseBtn.addEventListener("click", () => {
-      if (!state.running) return;
-      state.paused = !state.paused;
-      state.dragging = false;
-      pauseBtn.textContent = state.paused ? "▶" : "⏸";
+      if (!game.active) return;
+      game.paused = !game.paused;
+      game.dragging = false;
+      pauseBtn.textContent = game.paused ? "▶" : "⏸";
     });
 
-    document.getElementById("startBtn").addEventListener("click", startNewGame);
-    document.getElementById("restartBtn").addEventListener("click", startNewGame);
+    document.getElementById("startBtn").addEventListener("click", startGame);
+    document.getElementById("retryBtn").addEventListener("click", startGame);
 
-    function addBurst(x, y, color, count = 16) {
-      for (let i = 0; i < count; i++) {
-        const a = (Math.PI * 2 * i) / count + Math.random() * 0.4;
-        const spd = 70 + Math.random() * 210;
-        state.particles.push({
+    function burst(x, y, color, n = 18) {
+      for (let i = 0; i < n; i++) {
+        const ang = (Math.PI * 2 * i) / n + Math.random() * 0.35;
+        const spd = 75 + Math.random() * 200;
+        game.particles.push({
           x, y,
-          vx: Math.cos(a) * spd,
-          vy: Math.sin(a) * spd,
-          life: 0.45 + Math.random() * 0.3,
-          maxLife: 0.75,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 40,
+          life: 0.5 + Math.random() * 0.25,
+          max: 0.75,
           color,
-          size: 2.5 + Math.random() * 3.5
+          r: 2.5 + Math.random() * 3.5
         });
       }
     }
 
-    function addPopup(x, y, text, color = "#fbbf24") {
-      state.popups.push({ x, y, text, color, life: 0.9 });
+    function floatText(x, y, label, color = "#fbbf24") {
+      game.texts.push({ x, y, label, color, life: 0.95 });
     }
 
     // =========================================================================
-    // 3. UPDATE LOOP
+    // UPDATE
     // =========================================================================
     function update(dt) {
-      if (!state.running || state.paused) return;
-
-      if (state.shake > 0) {
-        state.shake = Math.max(0, state.shake - dt * 28);
+      // Clouds drift even on menu
+      for (const c of game.clouds) {
+        c.x += c.v * dt;
+        if (c.x > 1.2) c.x = -0.2;
       }
 
-      // Update targets & birds
-      for (const t of state.targets) {
-        if (t.hit) continue;
-        t.phase += dt * 2.2;
-        t.wing += dt * 14;
+      if (!game.active || game.paused) return;
 
-        if (t.type === "bird") {
-          t.x += t.vx * dt;
-          t.y = t.baseY + Math.sin(t.phase) * t.ampY;
-          const minX = width * 0.38;
-          const maxX = width - 45;
-          if (t.x < minX) { t.x = minX; t.vx = Math.abs(t.vx); }
-          if (t.x > maxX) { t.x = maxX; t.vx = -Math.abs(t.vx); }
+      if (game.shake > 0) game.shake = Math.max(0, game.shake - dt * 30);
+
+      for (const cr of game.creatures) {
+        if (!cr.alive) continue;
+        cr.phase += dt * 2.4;
+        cr.wing += dt * 15;
+
+        if (cr.kind === "bird") {
+          cr.x += cr.vx * dt;
+          cr.y = cr.baseY + Math.sin(cr.phase) * cr.amp;
+          const leftBound = W * 0.34;
+          const rightBound = W - 36;
+          if (cr.x < leftBound) { cr.x = leftBound; cr.vx = Math.abs(cr.vx); }
+          if (cr.x > rightBound) { cr.x = rightBound; cr.vx = -Math.abs(cr.vx); }
         } else {
-          t.y = t.baseY + Math.sin(t.phase) * t.ampY;
+          cr.x += cr.vx * dt;
+          const leftBound = W * 0.38;
+          const rightBound = W - 40;
+          if (cr.x < leftBound) { cr.x = leftBound; cr.vx = Math.abs(cr.vx); }
+          if (cr.x > rightBound) { cr.x = rightBound; cr.vx = -Math.abs(cr.vx); }
         }
       }
 
-      // Update arrows with gravity + wind
-      const gravity = 540;
-      for (const ar of state.arrowsList) {
-        if (!ar.active) continue;
-        ar.vx += state.wind * dt;
-        ar.vy += gravity * dt;
-        ar.x += ar.vx * dt;
-        ar.y += ar.vy * dt;
-        ar.angle = Math.atan2(ar.vy, ar.vx);
+      const gravity = 560;
+      for (const p of game.projectiles) {
+        if (!p.active) continue;
+        p.vx += game.wind * dt;
+        p.vy += gravity * dt;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.angle = Math.atan2(p.vy, p.vx);
 
-        // Tip position for collision
-        const tipX = ar.x + Math.cos(ar.angle) * 20;
-        const tipY = ar.y + Math.sin(ar.angle) * 20;
+        const tipX = p.x + Math.cos(p.angle) * 22;
+        const tipY = p.y + Math.sin(p.angle) * 22;
 
-        for (const t of state.targets) {
-          if (t.hit) continue;
-          const dist = Math.hypot(tipX - t.x, tipY - t.y);
-          if (dist <= t.radius + 6) {
-            t.hit = true;
-            ar.active = false;
-            state.combo += 1;
+        for (const cr of game.creatures) {
+          if (!cr.alive) continue;
+          const dist = Math.hypot(tipX - cr.x, tipY - cr.y);
+          if (dist <= cr.r + 8) {
+            cr.alive = false;
+            p.active = false;
+            game.combo += 1;
+            game.hunted += 1;
 
-            const isBullseye = dist <= t.radius * 0.35;
-            const multiplier = Math.min(1 + Math.floor((state.combo - 1) / 2), 5);
-            const basePts = t.type === "bird" ? 150 : 100;
-            const pts = (basePts + (isBullseye ? 100 : 0)) * multiplier;
+            const bonus = dist <= cr.r * 0.45;
+            const mult = Math.min(1 + Math.floor((game.combo - 1) / 2), 4);
+            const earned = ((cr.kind === "runner" ? 15 : 10) + (bonus ? 10 : 0)) * mult;
+            game.coins += earned;
+            if (bonus || game.combo % 3 === 0) game.arrows += 1;
 
-            state.score += pts;
-            if (isBullseye || state.combo % 3 === 0) {
-              state.arrows += 1; // bonus arrow reward
-            }
-
-            state.shake = isBullseye ? 8 : 4;
-            sound.playHit(state.combo, isBullseye);
-            addBurst(tipX, tipY, isBullseye ? "#fbbf24" : "#38bdf8", isBullseye ? 24 : 14);
-            addPopup(
-              t.x,
-              t.y - 12,
-              `${isBullseye ? "BULLSEYE " : ""}+${pts}${multiplier > 1 ? ` (x${multiplier})` : ""}`,
-              isBullseye ? "#fbbf24" : "#34d399"
-            );
-            syncHud();
+            game.shake = bonus ? 7 : 3.5;
+            fx.hit(game.combo, bonus);
+            burst(tipX, tipY, bonus ? "#fbbf24" : "#22c55e", bonus ? 22 : 14);
+            floatText(cr.x, cr.y - 16, `+${earned} 🪙${bonus ? " CRIT!" : ""}`, bonus ? "#fbbf24" : "#ffffff");
+            updateHUD();
             break;
           }
         }
 
-        // Out of bounds check
-        if (ar.x > width + 80 || ar.y > height + 80 || ar.x < -80) {
-          ar.active = false;
-          state.combo = 0;
+        if (p.x > W + 90 || p.y > H + 90 || p.x < -90) {
+          p.active = false;
+          game.combo = 0;
         }
       }
 
-      state.arrowsList = state.arrowsList.filter((a) => a.active);
+      game.projectiles = game.projectiles.filter((p) => p.active);
 
-      // Particles & popups
-      for (const p of state.particles) {
-        p.x += p.vx * dt;
-        p.y += p.vy * dt;
-        p.vy += 260 * dt;
-        p.life -= dt;
+      for (const pt of game.particles) {
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        pt.vy += 280 * dt;
+        pt.life -= dt;
       }
-      state.particles = state.particles.filter((p) => p.life > 0);
+      game.particles = game.particles.filter((pt) => pt.life > 0);
 
-      for (const pop of state.popups) {
-        pop.y -= 36 * dt;
-        pop.life -= dt;
+      for (const ft of game.texts) {
+        ft.y -= 34 * dt;
+        ft.life -= dt;
       }
-      state.popups = state.popups.filter((pop) => pop.life > 0);
+      game.texts = game.texts.filter((ft) => ft.life > 0);
 
-      // Wave progression check
-      const remainingTargets = state.targets.filter((t) => !t.hit).length;
-      if (remainingTargets === 0) {
-        state.wave += 1;
-        state.arrows += 5;
-        sound.playWaveClear();
-        addPopup(width * 0.5, height * 0.35, `WAVE ${state.wave} • +5 ARROWS`, "#38bdf8");
-        spawnWave(state.wave);
-        syncHud();
-      } else if (state.arrows <= 0 && state.arrowsList.length === 0) {
-        finishGame("Out of Arrows");
+      const leftAlive = game.creatures.filter((c) => c.alive).length;
+      if (leftAlive === 0) {
+        game.stage += 1;
+        game.arrows += 6;
+        fx.stageUp();
+        floatText(W * 0.5, H * 0.34, `NEXT STAGE • +6 ARROWS`, "#38bdf8");
+        populateStage(game.stage);
+        updateHUD();
+      } else if (game.arrows <= 0 && game.projectiles.length === 0) {
+        endGame("Arrows Finished");
       }
     }
 
     // =========================================================================
-    // 4. RENDER LOOP
+    // SCENERY & CHARACTER RENDERING
     // =========================================================================
-    function drawBackground() {
-      const grad = ctx.createLinearGradient(0, 0, 0, height);
-      grad.addColorStop(0, "#0b132b");
-      grad.addColorStop(0.62, "#1c2541");
-      grad.addColorStop(1, "#1e293b");
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, width, height);
+    function drawScenery() {
+      // Sky
+      const sky = ctx.createLinearGradient(0, 0, 0, H * 0.75);
+      if (game.stage === 1) {
+        sky.addColorStop(0, "#38bdf8");
+        sky.addColorStop(1, "#bae6fd");
+      } else if (game.stage === 2) {
+        sky.addColorStop(0, "#0284c7");
+        sky.addColorStop(1, "#e0f2fe");
+      } else {
+        sky.addColorStop(0, "#2563eb");
+        sky.addColorStop(1, "#fef08a");
+      }
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, W, H);
 
-      // Ground strip
-      ctx.fillStyle = "#0f172a";
-      ctx.fillRect(0, height - 36, width, 36);
-      ctx.fillStyle = "#22c55e";
-      ctx.fillRect(0, height - 38, width, 3);
+      // Sun
+      ctx.fillStyle = "rgba(254, 240, 138, 0.85)";
+      ctx.beginPath();
+      ctx.arc(W * 0.82, H * 0.14, 34, 0, Math.PI * 2);
+      ctx.fill();
 
-      // Wind indicator bar
-      ctx.save();
-      ctx.fillStyle = "rgba(248, 250, 252, 0.72)";
-      ctx.font = "700 12px system-ui, sans-serif";
-      const windLabel =
-        Math.abs(state.wind) < 3
-          ? "WIND: CALM"
-          : state.wind > 0
-          ? `WIND: → ${Math.round(state.wind)}`
-          : `WIND: ← ${Math.abs(Math.round(state.wind))}`;
-      ctx.fillText(windLabel, 14, 68);
-      ctx.restore();
-    }
-
-    function drawTargets() {
-      for (const t of state.targets) {
-        if (t.hit) continue;
+      // Clouds
+      for (const c of game.clouds) {
+        const cx = c.x * W;
+        const cy = c.y * H;
         ctx.save();
-        ctx.translate(t.x, t.y);
+        ctx.translate(cx, cy);
+        ctx.scale(c.s, c.s);
+        ctx.fillStyle = "rgba(255, 255, 255, 0.88)";
+        ctx.beginPath();
+        ctx.arc(0, 0, 22, 0, Math.PI * 2);
+        ctx.arc(18, -6, 26, 0, Math.PI * 2);
+        ctx.arc(38, 0, 20, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
 
-        if (t.type === "target") {
-          const rings = [
-            { r: t.radius, c: "#ef4444" },
-            { r: t.radius * 0.72, c: "#f8fafc" },
-            { r: t.radius * 0.44, c: "#ef4444" },
-            { r: t.radius * 0.2, c: "#fbbf24" }
-          ];
-          for (const rg of rings) {
-            ctx.beginPath();
-            ctx.arc(0, 0, rg.r, 0, Math.PI * 2);
-            ctx.fillStyle = rg.c;
-            ctx.fill();
-          }
-        } else {
-          // Stylized bird
-          const flap = Math.sin(t.wing) * 11;
+      // Distant mountains
+      ctx.fillStyle = "#64748b";
+      ctx.beginPath();
+      ctx.moveTo(0, H * 0.62);
+      ctx.lineTo(W * 0.22, H * 0.42);
+      ctx.lineTo(W * 0.48, H * 0.60);
+      ctx.lineTo(W * 0.76, H * 0.39);
+      ctx.lineTo(W, H * 0.58);
+      ctx.lineTo(W, H);
+      ctx.lineTo(0, H);
+      ctx.closePath();
+      ctx.fill();
+
+      // River / lake band (especially prominent on stage 1 & 3)
+      const waterTop = H * 0.63;
+      const waterGrad = ctx.createLinearGradient(0, waterTop, 0, waterTop + H * 0.16);
+      waterGrad.addColorStop(0, "#0284c7");
+      waterGrad.addColorStop(1, "#38bdf8");
+      ctx.fillStyle = waterGrad;
+      ctx.fillRect(0, waterTop, W, H * 0.16);
+
+      // Rolling green meadow / ground
+      const groundTop = H * 0.75;
+      const grassGrad = ctx.createLinearGradient(0, groundTop, 0, H);
+      grassGrad.addColorStop(0, "#4ade80");
+      grassGrad.addColorStop(0.35, "#16a34a");
+      grassGrad.addColorStop(1, "#14532d");
+      ctx.fillStyle = grassGrad;
+      ctx.beginPath();
+      ctx.moveTo(0, groundTop + 12);
+      ctx.quadraticCurveTo(W * 0.5, groundTop - 16, W, groundTop + 8);
+      ctx.lineTo(W, H);
+      ctx.lineTo(0, H);
+      ctx.closePath();
+      ctx.fill();
+
+      // Stylized trees on right/mid ground
+      const treeX = W * 0.78;
+      const treeBaseY = H * 0.81;
+      ctx.fillStyle = "#78350f";
+      ctx.fillRect(treeX - 7, treeBaseY - 68, 14, 70);
+      ctx.fillStyle = "#15803d";
+      ctx.beginPath();
+      ctx.arc(treeX, treeBaseY - 82, 34, 0, Math.PI * 2);
+      ctx.arc(treeX - 22, treeBaseY - 66, 24, 0, Math.PI * 2);
+      ctx.arc(treeX + 22, treeBaseY - 66, 24, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Wind badge below HUD
+      ctx.fillStyle = "rgba(15, 23, 42, 0.65)";
+      ctx.beginPath();
+      ctx.roundRect(10, 56, 114, 24, 8);
+      ctx.fill();
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "700 11px system-ui, sans-serif";
+      const wText =
+        Math.abs(game.wind) < 3
+          ? "WIND: CALM"
+          : game.wind > 0
+          ? `WIND: → ${game.wind}`
+          : `WIND: ← ${Math.abs(game.wind)}`;
+      ctx.fillText(wText, 18, 72);
+    }
+
+    function drawCreatures() {
+      for (const cr of game.creatures) {
+        if (!cr.alive) continue;
+        ctx.save();
+        ctx.translate(cr.x, cr.y);
+
+        if (cr.kind === "bird") {
+          const face = cr.vx >= 0 ? 1 : -1;
+          ctx.scale(face, 1);
+          const flap = Math.sin(cr.wing) * 14;
+
+          // Tail
+          ctx.fillStyle = "#1e293b";
           ctx.beginPath();
-          ctx.ellipse(0, 0, t.radius * 0.95, t.radius * 0.65, 0, 0, Math.PI * 2);
-          ctx.fillStyle = "#38bdf8";
+          ctx.moveTo(-16, 0);
+          ctx.lineTo(-27, -7);
+          ctx.lineTo(-25, 5);
+          ctx.closePath();
           ctx.fill();
 
-          // Wing
+          // Body
+          ctx.fillStyle = cr.color;
           ctx.beginPath();
-          ctx.moveTo(-4, -2);
-          ctx.quadraticCurveTo(4, -18 + flap, 14, -2);
-          ctx.fillStyle = "#e0f2fe";
+          ctx.ellipse(0, 0, 18, 11, 0, 0, Math.PI * 2);
           ctx.fill();
 
           // Beak
-          ctx.beginPath();
-          ctx.moveTo(t.radius * 0.85, -3);
-          ctx.lineTo(t.radius * 1.3, 1);
-          ctx.lineTo(t.radius * 0.85, 5);
-          ctx.closePath();
           ctx.fillStyle = "#fbbf24";
+          ctx.beginPath();
+          ctx.moveTo(16, -3);
+          ctx.lineTo(26, 1);
+          ctx.lineTo(16, 4);
+          ctx.closePath();
           ctx.fill();
+
+          // Eye
+          ctx.fillStyle = "#fff";
+          ctx.beginPath();
+          ctx.arc(10, -3, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#0f172a";
+          ctx.beginPath();
+          ctx.arc(11, -3, 1.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Wing
+          ctx.fillStyle = "#f8fafc";
+          ctx.beginPath();
+          ctx.moveTo(-4, -2);
+          ctx.quadraticCurveTo(3, -20 + flap, 12, -2);
+          ctx.fill();
+        } else {
+          // Running deer / hound creature on ground
+          const face = cr.vx >= 0 ? 1 : -1;
+          ctx.scale(face, 1);
+          const legSwing = Math.sin(cr.wing) * 8;
+
+          // Legs
+          ctx.strokeStyle = "#78350f";
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(-10, 6);
+          ctx.lineTo(-12 - legSwing, 20);
+          ctx.moveTo(10, 6);
+          ctx.lineTo(12 + legSwing, 20);
+          ctx.stroke();
+
+          // Body
+          ctx.fillStyle = cr.color;
+          ctx.beginPath();
+          ctx.ellipse(0, 2, 18, 10, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Neck & head
+          ctx.beginPath();
+          ctx.ellipse(16, -8, 9, 6, -0.4, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Antlers
+          ctx.strokeStyle = "#fef3c7";
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(15, -13);
+          ctx.lineTo(12, -23);
+          ctx.moveTo(17, -13);
+          ctx.lineTo(22, -22);
+          ctx.stroke();
         }
+
         ctx.restore();
       }
     }
 
-    function drawArrow(x, y, angle, length = 38) {
+    function drawArrowObj(x, y, angle, len = 42) {
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(angle);
 
-      // Shaft
-      ctx.strokeStyle = "#f8fafc";
-      ctx.lineWidth = 3;
+      ctx.strokeStyle = "#fef3c7";
+      ctx.lineWidth = 3.2;
       ctx.beginPath();
-      ctx.moveTo(-length * 0.65, 0);
-      ctx.lineTo(length * 0.35, 0);
+      ctx.moveTo(-len * 0.65, 0);
+      ctx.lineTo(len * 0.35, 0);
       ctx.stroke();
 
-      // Tip
       ctx.fillStyle = "#fbbf24";
       ctx.beginPath();
-      ctx.moveTo(length * 0.55, 0);
-      ctx.lineTo(length * 0.25, -5);
-      ctx.lineTo(length * 0.25, 5);
+      ctx.moveTo(len * 0.58, 0);
+      ctx.lineTo(len * 0.28, -5.5);
+      ctx.lineTo(len * 0.28, 5.5);
       ctx.closePath();
       ctx.fill();
 
-      // Fletching
-      ctx.fillStyle = "#f43f5e";
+      ctx.fillStyle = "#ef4444";
       ctx.beginPath();
-      ctx.moveTo(-length * 0.65, 0);
-      ctx.lineTo(-length * 0.82, -5);
-      ctx.lineTo(-length * 0.5, 0);
-      ctx.lineTo(-length * 0.82, 5);
+      ctx.moveTo(-len * 0.65, 0);
+      ctx.lineTo(-len * 0.84, -5.5);
+      ctx.lineTo(-len * 0.52, 0);
+      ctx.lineTo(-len * 0.84, 5.5);
       ctx.closePath();
       ctx.fill();
 
       ctx.restore();
     }
 
-    function drawBowAndTrajectory() {
-      if (!state.running || state.arrows <= 0) return;
-      const { angle, power } = state.dragging
-        ? getAimVector()
-        : { angle: -0.35, power: 0 };
+    function drawBowStation() {
+      // Wooden post stand
+      ctx.fillStyle = "#78350f";
+      ctx.fillRect(game.bow.x - 5, game.bow.y, 10, H - game.bow.y + 10);
+
+      if (!game.active || game.arrows <= 0) return;
+      const { angle, power } = game.dragging ? getAim() : { angle: -0.45, power: 0 };
 
       ctx.save();
-      ctx.translate(state.bowPos.x, state.bowPos.y);
+      ctx.translate(game.bow.x, game.bow.y);
       ctx.rotate(angle);
 
-      // Bow limbs
-      const pullCurve = 26 + power * 14;
-      ctx.strokeStyle = "#f59e0b";
-      ctx.lineWidth = 5;
+      const bend = 28 + power * 15;
+      ctx.strokeStyle = "#d97706";
+      ctx.lineWidth = 6;
       ctx.beginPath();
-      ctx.moveTo(6, -34);
-      ctx.quadraticCurveTo(pullCurve, 0, 6, 34);
+      ctx.moveTo(6, -38);
+      ctx.quadraticCurveTo(bend, 0, 6, 38);
       ctx.stroke();
 
-      // Bowstring
-      const stringPullX = -power * 18;
-      ctx.strokeStyle = "rgba(248, 250, 252, 0.7)";
-      ctx.lineWidth = 1.5;
+      const strX = -power * 20;
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
+      ctx.lineWidth = 1.6;
       ctx.beginPath();
-      ctx.moveTo(6, -34);
-      ctx.lineTo(stringPullX, 0);
-      ctx.lineTo(6, 34);
+      ctx.moveTo(6, -38);
+      ctx.lineTo(strX, 0);
+      ctx.lineTo(6, 38);
       ctx.stroke();
       ctx.restore();
 
-      // Nocked arrow preview
-      drawArrow(
-        state.bowPos.x + Math.cos(angle) * (18 - power * 10),
-        state.bowPos.y + Math.sin(angle) * (18 - power * 10),
+      drawArrowObj(
+        game.bow.x + Math.cos(angle) * (20 - power * 12),
+        game.bow.y + Math.sin(angle) * (20 - power * 12),
         angle
       );
 
-      // Dotted trajectory preview while dragging
-      if (state.dragging && power > 0.08) {
-        const speed = 460 + power * 680;
-        let simX = state.bowPos.x + Math.cos(angle) * 24;
-        let simY = state.bowPos.y + Math.sin(angle) * 24;
-        let simVx = Math.cos(angle) * speed;
-        let simVy = Math.sin(angle) * speed;
+      if (game.dragging && power > 0.08) {
+        const spd = 500 + power * 700;
+        let sx = game.bow.x + Math.cos(angle) * 26;
+        let sy = game.bow.y + Math.sin(angle) * 26;
+        let svx = Math.cos(angle) * spd;
+        let svy = Math.sin(angle) * spd;
         const step = 0.045;
-
-        for (let i = 1; i <= 14; i++) {
-          simVx += state.wind * step;
-          simVy += 540 * step;
-          simX += simVx * step;
-          simY += simVy * step;
-
+        for (let i = 1; i <= 15; i++) {
+          svx += game.wind * step;
+          svy += 560 * step;
+          sx += svx * step;
+          sy += svy * step;
           ctx.beginPath();
-          ctx.arc(simX, simY, 3, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(251, 191, 36, ${Math.max(0.15, 0.9 - i * 0.05)})`;
+          ctx.arc(sx, sy, 3.2, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 255, 255, ${Math.max(0.15, 0.95 - i * 0.055)})`;
           ctx.fill();
         }
       }
@@ -812,36 +926,36 @@
 
     function render() {
       ctx.save();
-      if (state.shake > 0) {
-        const sx = (Math.random() - 0.5) * state.shake;
-        const sy = (Math.random() - 0.5) * state.shake;
-        ctx.translate(sx, sy);
+      if (game.shake > 0) {
+        ctx.translate((Math.random() - 0.5) * game.shake, (Math.random() - 0.5) * game.shake);
       }
 
-      drawBackground();
-      drawTargets();
-      drawBowAndTrajectory();
+      drawScenery();
+      drawCreatures();
+      drawBowStation();
 
-      for (const ar of state.arrowsList) {
-        drawArrow(ar.x, ar.y, ar.angle);
+      for (const p of game.projectiles) {
+        drawArrowObj(p.x, p.y, p.angle);
       }
 
-      for (const p of state.particles) {
-        ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
-        ctx.fillStyle = p.color;
+      for (const pt of game.particles) {
+        ctx.globalAlpha = Math.max(0, pt.life / pt.max);
+        ctx.fillStyle = pt.color;
         ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.globalAlpha = 1;
 
-      for (const pop of state.popups) {
+      for (const ft of game.texts) {
         ctx.save();
-        ctx.globalAlpha = Math.min(1, pop.life * 1.4);
+        ctx.globalAlpha = Math.min(1, ft.life * 1.3);
         ctx.font = "800 15px system-ui, sans-serif";
         ctx.textAlign = "center";
-        ctx.fillStyle = pop.color;
-        ctx.fillText(pop.text, pop.x, pop.y);
+        ctx.fillStyle = "#0f172a";
+        ctx.fillText(ft.label, ft.x + 1, ft.y + 1);
+        ctx.fillStyle = ft.color;
+        ctx.fillText(ft.label, ft.x, ft.y);
         ctx.restore();
       }
 
@@ -849,15 +963,15 @@
     }
 
     function loop(now) {
-      const dt = Math.min((now - state.lastTime) / 1000, 0.05);
-      state.lastTime = now;
+      const dt = Math.min((now - game.lastTime) / 1000, 0.05);
+      game.lastTime = now;
       update(dt);
       render();
       requestAnimationFrame(loop);
     }
 
-    syncHud();
-    spawnWave(1);
+    updateHUD();
+    populateStage(1);
     requestAnimationFrame(loop);
   </script>
 </body>
